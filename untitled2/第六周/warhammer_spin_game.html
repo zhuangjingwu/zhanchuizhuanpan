@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战锤40K: 星际战士人生历程转盘</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: #1A1A1A;
+            color: #E6E6E6;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #D4AF37;
+            text-shadow: 0 0 5px #D4AF37, 0 0 10px #D4AF37;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            font-size: 18px;
+        }
+
+        .progress-tracker {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 20px;
+            gap: 10px;
+            scrollbar-color: #D4AF37 #333;
+        }
+
+        .progress-step {
+            flex: 0 0 auto;
+            padding: 8px 15px;
+            background-color: #333;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            border: 1px solid #555;
+        }
+
+        .progress-step.active {
+            border-color: #D4AF37;
+            background-color: #444;
+            color: #D4AF37;
+            font-weight: bold;
+        }
+
+        .progress-step.completed {
+            border-color: #D4AF37;
+            color: #D4AF37;
+        }
+
+        .progress-step.future {
+            opacity: 0.5;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .main-content {
+                flex-direction: row;
+            }
+            
+            .wheel-section {
+                flex: 1;
+            }
+            
+            .result-section {
+                flex: 1;
+            }
+        }
+
+        .wheel-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            margin: 0 auto;
+        }
+
+        canvas {
+            border: 8px solid #D4AF37;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .pointer {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            transform: translateX(-50%) translateY(-50%) rotate(-90deg);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 40px solid #C41E3A;
+            z-index: 10;
+        }
+
+        .pointer::after {
+            content: '';
+            position: absolute;
+            bottom: -45px;
+            left: -8px;
+            width: 16px;
+            height: 16px;
+            background-color: #D4AF37;
+            border-radius: 50%;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #C41E3A;
+            color: white;
+            border: 2px solid #D4AF37;
+            cursor: pointer;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(196, 30, 58, 0.5);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #a3152d;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.7);
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .result-section {
+            background-color: #2a2a2a;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            padding: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .result-section h2 {
+            color: #D4AF37;
+            border-bottom: 1px solid #D4AF37;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .current-aspect {
+            background-color: #3a3a3a;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .current-aspect h3 {
+            color: #D4AF37;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .current-aspect p {
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .life-story {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .life-story {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .story-item {
+            background-color: #333;
+            border-radius: 5px;
+            padding: 12px;
+            border-left: 3px solid #D4AF37;
+            font-size: 15px;
+        }
+
+        .story-item h3 {
+            color: #D4AF37;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .story-item.impact {
+            border-left-color: #C41E3A;
+        }
+
+        .story-item.chaos {
+            border-left-color: #800080;
+        }
+
+        .story-item.loyalist {
+            border-left-color: #006400;
+        }
+
+        .story-item.renegade {
+            border-left-color: #FFA500;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 0;
+            font-size: 20px;
+            color: #D4AF37;
+        }
+
+        .completion-message {
+            background-color: #333;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .completion-message h3 {
+            color: #D4AF37;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .rating {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .rating-Splus { background-color: #FFD700; color: #000; }
+        .rating-S { background-color: #C0C0C0; color: #000; }
+        .rating-A { background-color: #CD7F32; color: #fff; }
+        .rating-B { background-color: #006400; color: #fff; }
+        .rating-C { background-color: #0000CD; color: #fff; }
+        .rating-D { background-color: #8B4513; color: #fff; }
+        .rating-E { background-color: #800000; color: #fff; }
+
+        .files-section {
+            margin-top: 30px;
+            border-top: 2px solid #D4AF37;
+            padding-top: 20px;
+        }
+
+        .file-card {
+            background-color: #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #555;
+        }
+
+        .file-card h3 {
+            color: #D4AF37;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .file-card h3 i {
+            margin-right: 10px;
+        }
+
+        .file-content {
+            font-style: italic;
+            color: #ddd;
+            padding-left: 5px;
+        }
+
+        .file-loading {
+            color: #D4AF37;
+            text-align: center;
+            padding: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #D4AF37;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fa fa-shield"></i> 星际战士人生历程转盘</h1>
+            <p class="intro">按顺序揭示一位星际战士的完整一生，从平凡起源到最终命运，见证银河系中一段不朽的传奇。</p>
+        </header>
+        
+        <!-- 进度跟踪器 -->
+        <div class="progress-tracker" id="progressTracker">
+            <!-- 将由JS动态生成 -->
+        </div>
+        
+        <div class="main-content">
+            <div class="wheel-section">
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <canvas id="wheelCanvas" width="500" height="500"></canvas>
+                </div>
+                <button id="spinBtn">开始人生旅程</button>
+            </div>
+            
+            <div class="result-section">
+                <h2>星际战士的人生历程</h2>
+                <div id="currentAspect" class="current-aspect">
+                    <h3>准备开始</h3>
+                    <p>点击转盘，开始探索这位星际战士的传奇一生。我们将按顺序揭示他生命中的关键历程。</p>
+                </div>
+                <div id="lifeStory" class="life-story">
+                    <!-- 人生故事将在这里逐步展示 -->
+                </div>
+                
+                <!-- 评分和档案部分 -->
+                <div id="filesSection" class="files-section" style="display: none;">
+                    <h2>帝国档案记录</h2>
+                    <div id="ratingDisplay" class="file-card">
+                        <h3><i class="fa fa-star"></i> 综合评定</h3>
+                        <div class="file-content" id="ratingContent">
+                            <!-- 评分将在这里显示 -->
+                        </div>
+                    </div>
+                    <div id="inquisitionFile" class="file-card">
+                        <h3><i class="fa fa-balance-scale"></i> 审判庭档案</h3>
+                        <div class="file-content" id="inquisitionContent">
+                            <div class="file-loading"><i class="fa fa-spinner fa-spin"></i> 正在调取审判庭机密档案...</div>
+                        </div>
+                    </div>
+                    <div id="battleBrotherFile" class="file-card">
+                        <h3><i class="fa fa-users"></i> 战斗兄弟档案</h3>
+                        <div class="file-content" id="battleBrotherContent">
+                            <div class="file-loading"><i class="fa fa-spinner fa-spin"></i> 正在整理战斗兄弟证词...</div>
+                        </div>
+                    </div>
+                    <div id="highLordFile" class="file-card">
+                        <h3><i class="fa fa-crown"></i> 高领主档案</h3>
+                        <div class="file-content" id="highLordContent">
+                            <div class="file-loading"><i class="fa fa-spinner fa-spin"></i> 正在访问泰拉高领主数据库...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="completionMessage" class="completion-message" style="display: none;">
+                    <h3>人生历程完整揭示</h3>
+                    <p>这位星际战士的一生已完整呈现。点击按钮开始新的旅程。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 战锤40K 粉丝创作 | 为了帝皇！</p>
+    </footer>
+
+    <script>
+        // 特殊能力选项池
+        const specialAbilityPool = [
+            "超强的近战格斗技巧，能在瞬间拆解敌人的防御并给予致命一击",
+            "精准射击能力，可在极端条件下命中数公里外的目标",
+            "战场医疗知识，能在最恶劣环境下救治重伤战友",
+            "预知未来的有限能力，能在战斗中预见敌人的行动并提前应对",
+            "工程技术专长，擅长制造陷阱和破解敌方设备",
+            "伪装与渗透能力，能悄无声息地潜入敌方阵地",
+            "审讯技巧，能从最顽固的敌人那里获取情报",
+            "心灵感应能力，能与战友无声交流并感知周围环境",
+            "战术指挥天赋，能在混乱中快速调整战略部署",
+            "无畏的领导力与鼓舞力，在最绝望的情况下也能激励士气",
+            "环境适应与生存技能，能在任何极端环境中生存并有效作战",
+            "武器精通，能熟练使用任何接触到的武器系统",
+            "潜行与追踪能力，能在不被发现的情况下跟踪目标数周",
+            "与机械装置沟通的能力，能修复任何机械并暂时控制敌方机械",
+            "战略规划与地形分析，能快速制定战略并利用地形获取优势"
+        ];
+        
+        // 大敌类型选项池
+        const archenemyTypePool = [
+            "一位混沌冠军，曾是他的战团兄弟",
+            "一只泰伦虫族巢主，已吞噬数十个星球",
+            "一位堕落的星际战士连长，掌握着战团的秘密",
+            "一个强大的兽人战争头目，正集结前所未有的WAAAGH!",
+            "一位Necron霸主，从沉睡中苏醒的古老战士",
+            "一位混沌大巫师，精通黑暗灵能的可怕对手",
+            "一只灵族凤凰领主，对人类抱有深深的敌意",
+            "一头古老的生物泰坦，曾毁灭无数帝国军队",
+            "一位叛徒审判官，掌握着帝国的最高机密",
+            "一位极其强大的混沌原体的追随者",
+            "一个绿皮 waaagh! 的战争boss，装备着掠夺来的先进武器",
+            "一位黑暗灵族 Archon，以折磨敌人为乐",
+            "一只基因窃取者族长，已在多个星球建立了秘密网络",
+            "一位被混沌腐蚀的昔日战友，了解他的所有战术",
+            "一只古老的C'tan碎片，拥有难以想象的力量",
+            "一位叛变的太空野狼符文牧师，掌握着强大的符文魔法",
+            "一只泰伦虫族的Swarm Lord，指挥着无尽的虫潮",
+            "一位疯狂的机械教Magos，创造出扭曲的战争机器",
+            "一位血天使堕天使，拥有圣吉列斯的基因却堕入黑暗",
+            "一个Necron王朝的法老，意图重建古老帝国",
+            "一只大恶魔，从亚空间裂隙中显现的可怕存在",
+            "一位灵族先知，试图操纵未来以消灭人类",
+            "一个席卷数个星系的瘟疫舰队指挥官",
+            "一位混沌星际战士战争铁匠，制造出可怕的战争引擎"
+        ];
+
+        // 按指定顺序的人生方面 - 包含独立的数量和内容转盘
+        const baseLifeAspects = [
+            {
+                aspect: "起源身份",
+                options: [
+                    {text: "费鲁斯·马努斯的铁匠学徒，擅长金属锻造与修复", impact: null},
+                    {text: "卡利班的骑士侍从，从小接受严格的骑士道训练", impact: {type: "abilityBoost", value: 1}},
+                    {text: "巴巴鲁斯的药剂师助手，对毒素和治疗有特殊了解", impact: {type: "addAbility", value: "战场医疗知识，能在最恶劣环境下救治重伤战友"}},
+                    {text: "芬里斯的狼祭司试炼者，在冰原中接受生存考验", impact: {type: "addAbility", value: "环境适应与生存技能，能在任何极端环境中生存并有效作战"}},
+                    {text: "查拉顿的部落战士，精通原始但有效的战斗技巧", impact: {type: "addAbility", value: "超强的近战格斗技巧，能在瞬间拆解敌人的防御并给予致命一击"}},
+                    {text: "泰拉的贵族后裔，放弃奢华生活寻求真正的价值", impact: null},
+                    {text: "纳垢瘟疫幸存者，对疾病有天然抵抗力和深刻理解", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "太空废船的拾荒者，擅长修理和改造各种机械", impact: {type: "addAbility", value: "与机械装置沟通的能力，能修复任何机械并暂时控制敌方机械"}},
+                    {text: "机械教的初级技工，对技术有着近乎信仰的痴迷", impact: {type: "abilityBoost", value: 1}},
+                    {text: "被遗弃的帝国卫兵，在战场上证明了自己的勇气", impact: {type: "addEnemy", value: 1}}
+                ]
+            },
+            {
+                aspect: "入伍前性格",
+                options: [
+                    {text: "暴躁易怒，崇尚力量与直接行动，从不回避冲突", impact: {type: "addEnemy", value: 1}},
+                    {text: "冷静理智，善于分析局势，总能找到最优解决方案", impact: {type: "abilityBoost", value: 1}},
+                    {text: "虔诚狂热，对帝皇有着坚定不移的信仰，愿意为之牺牲", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "沉默寡言，行动派，用行动而非言语证明自己的价值", impact: null},
+                    {text: "好奇探索，充满疑问，对未知事物有强烈的探索欲望", impact: {type: "abilityBoost", value: 1}},
+                    {text: "忠诚不渝，重视荣誉，会为保护同伴不惜一切代价", impact: null},
+                    {text: "残忍无情，以战为乐，在战斗中找到生命的意义", impact: {type: "addEnemy", value: 1}},
+                    {text: "谨慎多疑，不易信任他人，只有经过时间考验才会敞开心扉", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "理想主义，追求正义，相信自己能让银河系变得更好", impact: null},
+                    {text: "务实主义，注重结果，不拘泥于规则和形式", impact: {type: "abilityBoost", value: 1}}
+                ]
+            },
+            {
+                aspect: "基因种子",
+                options: [
+                    {text: "极限战士 - 罗保特·基里曼的基因种子，赋予了超强的适应能力和战术头脑", impact: {type: "addAbility", value: "战术指挥天赋，能在混乱中快速调整战略部署"}},
+                    {text: "太空野狼 - 莱昂·庄森的基因种子，带来狼性特征、狂暴力量和敏锐感官", impact: {type: "addAbility", value: "超强的近战格斗技巧，能在瞬间拆解敌人的防御并给予致命一击"}},
+                    {text: "暗黑天使 - 莱昂·庄森的基因种子，带有神秘的缺陷和对秘密的偏执", impact: {type: "addEnemy", value: 1}},
+                    {text: "血天使 - 圣吉列斯的基因种子，拥有超凡魅力但面临黑怒和红渴的风险", impact: {type: "abilityBoost", value: 1}},
+                    {text: "帝国之拳 - 罗格·多恩的基因种子，擅长防御和攻坚，意志力坚定", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "白色疤痕 - 察合台·可汗的基因种子，赋予卓越的机动能力和闪电般的速度", impact: {type: "addAbility", value: "潜行与追踪能力，能在不被发现的情况下跟踪目标数周"}},
+                    {text: "火蜥蜴 - 伏尔甘的基因种子，带来对火焰的亲和力和精湛的工艺技能", impact: {type: "addAbility", value: "工程技术专长，擅长制造陷阱和破解敌方设备"}},
+                    {text: "raven guard - 科沃斯·科拉克斯的基因种子，擅长潜行、侦察和非传统战术", impact: {type: "addAbility", value: "伪装与渗透能力，能悄无声息地潜入敌方阵地"}},
+                    {text: "铁手 - 费鲁斯·马努斯的基因种子，倾向于用机械替换身体，追求完美", impact: {type: "abilityBoost", value: 1}},
+                    {text: "黑色圣堂 - 莱昂·庄森的基因种子分支，极度虔诚且擅长近身战斗", impact: {type: "addEnemy", value: 1}}
+                ]
+            },
+            {
+                aspect: "成为战士后性格",
+                options: [
+                    {text: "成为冷酷的战术大师，能够在最混乱的战场上保持清晰思维", impact: {type: "abilityBoost", value: 1}},
+                    {text: "保持着人性和同情心，在战斗中不忘保护平民，是兄弟们的道德指南针", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "变成狂热的帝皇信徒，将每次战斗都视为对信仰的证明", impact: null},
+                    {text: "成为沉默的孤独战士，独自承担最危险的任务，很少表达情感", impact: {type: "addEnemy", value: 1}},
+                    {text: "发展出强烈的荣誉感，宁愿战死也不愿做出任何有损荣誉的事", impact: null},
+                    {text: "变得残忍无情，只认胜利，为了完成任务不惜一切代价", impact: {type: "addEnemy", value: 1}},
+                    {text: "成为团队中的精神支柱，用黑色幽默缓解紧张气氛，提升士气", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "发展出强烈的好奇心，不断学习新技能，成为多面手战士", impact: {type: "abilityBoost", value: 1}},
+                    {text: "变得固执己见，坚持原则，即使面对上级命令也会坚持自己的判断", impact: null},
+                    {text: "成为谨慎的战略思想家，总是提前规划多步行动，预见可能的危险", impact: {type: "abilityBoost", value: 1}}
+                ]
+            },
+            // 新增：忠诚度转盘，将在"忠诚阵营"之前
+            {
+                aspect: "忠诚度核心",
+                options: [
+                    {text: "坚定的帝国忠诚者 - 永远忠于帝皇和人类", impact: {type: "alignment", value: "loyalist"}},
+                    {text: "变节者 - 背离战团但未投入混沌怀抱", impact: {type: "alignment", value: "renegade"}},
+                    {text: "混沌追随者 - 已完全投入黑暗力量的怀抱", impact: {type: "alignment", value: "chaos"}}
+                ]
+            },
+            {
+                aspect: "忠诚阵营",
+                options: [
+                    {text: "坚定的帝国忠诚派，将帝皇的意志视为宇宙的唯一真理", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "暗中同情混沌的边缘人，对帝国的极端做法感到不安", impact: {type: "addEnemy", value: 1}},
+                    {text: "最终堕入混沌成为叛徒，被权力和力量的诱惑所征服", impact: {type: "addEnemy", value: 2, abilityLoss: 1}},
+                    {text: "忠于原体而非帝国，认为只有原体才能带领人类走向正确的未来", impact: null},
+                    {text: "只忠于自己的战斗兄弟，将战团视为唯一的家人和责任", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "表面忠诚，内心怀疑，秘密质疑帝国的某些做法和教条", impact: null},
+                    {text: "被混沌腐蚀但努力抵抗，在内心深处与黑暗力量进行永恒斗争", impact: {type: "addEnemy", value: 1}},
+                    {text: "中立派，只关心生存，在帝国和混沌之间寻找生存空间", impact: null},
+                    {text: "忠于机械神教而非帝皇，认为技术进步才是人类的救赎", impact: {type: "addAbility", value: "与机械装置沟通的能力，能修复任何机械并暂时控制敌方机械"}},
+                    {text: "秘密的异形同情者，相信某些异形种族可以与人类和平共处", impact: {type: "addEnemy", value: 2}}
+                ]
+            },
+            // 忠诚者专属故事线
+            {
+                aspect: "帝国荣誉",
+                alignment: "loyalist",
+                options: [
+                    {text: "获得帝皇本人的祝福，成为圣典中记载的英雄", impact: {type: "ratingBoost", value: 2}},
+                    {text: "被授予\"帝国之拳\"荣誉称号，表彰其坚定不移的忠诚", impact: {type: "ratingBoost", value: 1}},
+                    {text: "成为审判庭的荣誉盟友，参与最高机密的净化任务", impact: {type: "addEnemy", value: 1, ratingBoost: 1}},
+                    {text: "被选入死亡守望，代表战团对抗所有异形威胁", impact: {type: "addEnemyType", value: "异形", ratingBoost: 1}},
+                    {text: "成为年轻战士的导师，将忠诚与荣耀的传统传承下去", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "在仪式中被授予古老的圣物武器，成为战团的精神象征", impact: {type: "abilityBoost", value: 1, ratingBoost: 1}},
+                    {text: "牺牲自己保护了一个重要的星球，被尊为烈士", impact: {type: "ratingBoost", value: 2}}
+                ]
+            },
+            // 变节者专属故事线
+            {
+                aspect: "变节原因",
+                alignment: "renegade",
+                options: [
+                    {text: "因质疑上级的错误命令而被诬陷为异端", impact: {type: "ratingPenalty", value: 1}},
+                    {text: "为保护平民而违抗灭绝令，被视为帝国的叛徒", impact: {type: "ratingBoost", value: 1, ratingPenalty: 1}},
+                    {text: "发现战团高层的腐败而与之决裂，成为孤独的流浪者", impact: {type: "addEnemy", value: 1, ratingPenalty: 1}},
+                    {text: "拒绝参与对无辜世界的清洗，选择自我放逐", impact: {type: "reduceEnemy", value: 1, ratingPenalty: 1}},
+                    {text: "被混沌力量诱惑但最终抵制，却已无法回到帝国怀抱", impact: {type: "addEnemy", value: 2, ratingPenalty: 1}},
+                    {text: "为追寻被掩盖的真相而脱离战团，成为知识的追寻者", impact: {type: "abilityBoost", value: 1, ratingPenalty: 1}}
+                ]
+            },
+            // 混沌追随者专属故事线
+            {
+                aspect: "混沌印记",
+                alignment: "chaos",
+                options: [
+                    {text: "被恐虐选中，成为嗜血的战争狂徒，渴望无尽的战斗", impact: {type: "addEnemy", value: 2, ratingPenalty: 2, abilityBoost: 1}},
+                    {text: "获得纳垢的祝福，成为瘟疫的传播者，对疾病免疫", impact: {type: "reduceEnemy", value: 1, ratingPenalty: 2}},
+                    {text: "被奸奇诱惑，掌握黑暗灵能，以诡计和欺骗取胜", impact: {type: "abilityBoost", value: 2, ratingPenalty: 2}},
+                    {text: "向色孽臣服，追求极致的感官体验和战斗快感", impact: {type: "addEnemy", value: 1, ratingPenalty: 2, abilityBoost: 1}},
+                    {text: "成为混沌Undivided的信徒，接受所有黑暗力量的赐福", impact: {type: "addEnemy", value: 2, ratingPenalty: 2, abilityBoost: 1}}
+                ]
+            },
+            {
+                aspect: "特殊能力数量",
+                options: [
+                    {text: "1项特殊能力", value: 1, impact: null},
+                    {text: "2项特殊能力", value: 2, impact: null},
+                    {text: "3项特殊能力", value: 3, impact: null},
+                    {text: "4项特殊能力", value: 4, impact: null},
+                    {text: "1项极其强大的特殊能力", value: 1, impact: {type: "strongAbility"}},
+                    {text: "2项互补的特殊能力", value: 2, impact: {type: "synergyAbility"}},
+                    {text: "3项均衡发展的特殊能力", value: 3, impact: {type: "balancedAbility"}}
+                ]
+            },
+            {
+                aspect: "特殊能力",
+                isDynamic: true, // 标记为动态生成选项的转盘
+                options: [] // 选项将在特殊能力数量确定后生成
+            },
+            {
+                aspect: "重要战场",
+                options: [
+                    {text: "泰伦虫族入侵的奥特拉玛星域 - 在那里他首次面对无尽虫潮的恐怖", impact: {type: "addEnemyType", value: "泰伦虫族"}},
+                    {text: "混沌占领的卡迪安之门 - 参与了保卫帝国边界的关键战役", impact: {type: "addEnemyType", value: "混沌"}},
+                    {text: "兽人WAAAGH!肆虐的银河系边缘 - 多次击退绿皮的疯狂进攻", impact: {type: "addEnemyType", value: "兽人"}},
+                    {text: "神圣泰拉的皇宫保卫战 - 在帝皇脚下战斗，见证历史的关键时刻", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "灵族方舟世界的防御战 - 罕见地与异形并肩对抗共同的敌人", impact: {type: "addEnemyType", value: "灵族"}},
+                    {text: "Necron觉醒的Segmentum Solar - 首次面对远古机器种族的威胁", impact: {type: "addEnemyType", value: "Necron"}},
+                    {text: "遍布整个银河系的游击战 - 作为突击部队深入敌后执行破坏任务", impact: {type: "abilityBoost", value: 1}},
+                    {text: "与堕落原体的关键战役 - 亲身面对曾经的基因原体如今的黑暗形态", impact: {type: "addEnemy", value: 1}},
+                    {text: "对抗混沌星际战士的圣战 - 在多个世界净化被污染的同胞", impact: {type: "addEnemyType", value: "混沌星际战士"}},
+                    {text: "平定叛乱的帝国行星 - 不得不向曾经宣誓保护的人类开火", impact: null}
+                ]
+            },
+            {
+                aspect: "标志性装备",
+                options: [
+                    {text: "一把传承自原体的古老动力剑，剑身刻有对抗混沌的神圣符文", impact: {type: "addAbility", value: "超强的近战格斗技巧，能在瞬间拆解敌人的防御并给予致命一击"}},
+                    {text: "定制的重型爆弹枪与动力拳套组合，能在中近距离提供强大火力", impact: {type: "addAbility", value: "精准射击能力，可在极端条件下命中数公里外的目标"}},
+                    {text: "从混沌手中夺回的圣物武器，虽然强大但时刻有被污染的风险", impact: {type: "addEnemy", value: 1}},
+                    {text: "结合了机械教技术的等离子武器，威力巨大但不稳定", impact: null},
+                    {text: "一套历经千战的终结者动力甲，布满战斗伤痕但仍坚不可摧", impact: {type: "reduceEnemy", value: 1}},
+                    {text: "一把精准无比的狙击长枪，曾在数公里外击杀敌方指挥官扭转战局", impact: {type: "addAbility", value: "精准射击能力，可在极端条件下命中数公里外的目标"}},
+                    {text: "火焰喷射器与热熔炸弹组合，擅长清除建筑物和掩体中的敌人", impact: null},
+                    {text: "从兽人手中缴获并改造的巨型武器，虽然粗糙但威力惊人", impact: {type: "addEnemyType", value: "兽人"}},
+                    {text: "带有古老符文的灵能武器，只有少数经过特殊训练的战士才能使用", impact: {type: "addAbility", value: "心灵感应能力，能与战友无声交流并感知周围环境"}},
+                    {text: "自制的多功能战斗匕首与爆弹手枪，在无数次近战中救了他的命", impact: null}
+                ]
+            },
+            {
+                aspect: "遇到的大敌数量",
+                options: [
+                    {text: "1个强大的敌人", value: 1, impact: null},
+                    {text: "2个势均力敌的敌人", value: 2, impact: null},
+                    {text: "3个需要逐一克服的敌人", value: 3, impact: null},
+                    {text: "4个来自不同势力的敌人", value: 4, impact: null},
+                    {text: "1个贯穿职业生涯的宿敌", value: 1, impact: {type: "archEnemy"}},
+                    {text: "2个相互勾结的敌人", value: 2, impact: {type: "alliedEnemies"}}
+                ]
+            },
+            {
+                aspect: "大敌",
+                isDynamic: true, // 标记为动态生成选项的转盘
+                options: [] // 选项将在大敌数量确定后生成
+            },
+            {
+                aspect: "传奇事迹",
+                options: [
+                    {text: "单枪匹马消灭了一整个泰伦虫族巢穴，阻止了它们对一个重要农业世界的入侵", impact: {type: "ratingBoost", value: 1}},
+                    {text: "在绝望中坚守阵地7天7夜，直到援军到来，期间亲手击杀了超过500名敌人", impact: {type: "ratingBoost", value: 1}},
+                    {text: "从混沌战舰中夺回了一件帝国圣物，该圣物后来被证明能有效净化被污染的星球", impact: {type: "reduceEnemy", value: 1, ratingBoost: 2}},
+                    {text: "成功劝降了一个即将堕入混沌的战团，挽救了数千名星际战士的灵魂", impact: {type: "reduceEnemy", value: 1, ratingBoost: 2}},
+                    {text: "在一次关键战役中拯救了整个星球，通过摧毁敌方指挥中心迫使敌军撤退", impact: {type: "ratingBoost", value: 1}},
+                    {text: "发现了一个失落的星际战士要塞，其中包含的古老技术帮助扭转了一场战争的局势", impact: {type: "abilityBoost", value: 1, ratingBoost: 1}},
+                    {text: "击败了一位堕落的原体冠军，缴获的武器成为了战团的圣物", impact: {type: "addEnemy", value: 1, ratingBoost: 2}},
+                    {text: "在一次叛乱中保护了无辜平民，违反了直接命令但拯救了数万人的生命", impact: {type: "ratingBoost", value: 1}},
+                    {text: "创造了一种新的战术被写入圣典，现在被全帝国的星际战士广泛采用", impact: {type: "abilityBoost", value: 1, ratingBoost: 2}},
+                    {text: "在绝境中与敌人达成临时同盟对抗共同威胁，展现了非凡的外交手腕和勇气", impact: {type: "ratingBoost", value: 1}}
+                ]
+            },
+            {
+                aspect: "最终结局",
+                options: [
+                    {text: "在保卫圣典世界的战斗中光荣牺牲，他的名字被刻在战团的荣誉墙上，永远被铭记", impact: {type: "ratingBoost", value: 1}},
+                    {text: "成为Dreadnought继续服役千年，见证了无数战役，成为战团活的历史和智慧来源", impact: {type: "ratingBoost", value: 1}},
+                    {text: "堕入混沌成为黑暗使徒，他的背叛导致整个战团几乎覆灭，成为帝国历史上的一个警示", impact: {type: "ratingPenalty", value: 2}},
+                    {text: "在一次秘密任务后神秘失踪，有人说他找到了平静，有人说他仍在银河系中游荡执行任务", impact: null},
+                    {text: "晋升为战团长领导自己的战团，通过一系列胜利扩大了帝国的影响力和安全区域", impact: {type: "ratingBoost", value: 2}},
+                    {text: "被基因种子缺陷吞噬而自我了结，在最后时刻保持了理智，避免了可能的灾难", impact: null},
+                    {text: "在一次重大胜利后退役成为导师，培养了新一代的星际战士，将自己的经验传承下去", impact: {type: "ratingBoost", value: 1}},
+                    {text: "与异形同归于尽炸毁整个星球，阻止了一种足以威胁整个星域的瘟疫扩散", impact: {type: "ratingBoost", value: 1}},
+                    {text: "被帝国诬陷为异端而被处决，多年后被证明是冤案，成为帝国不公的象征", impact: {type: "ratingPenalty", value: 1}},
+                    {text: "成为孤独的漫游者寻找救赎，为过去的错误赎罪，最终在一次无名的防御战中牺牲", impact: null}
+                ]
+            }
+        ];
+
+        // 获取DOM元素
+        const wheelCanvas = document.getElementById("wheelCanvas");
+        const ctx = wheelCanvas.getContext("2d");
+        const spinBtn = document.getElementById("spinBtn");
+        const currentAspectEl = document.getElementById("currentAspect");
+        const lifeStoryEl = document.getElementById("lifeStory");
+        const progressTrackerEl = document.getElementById("progressTracker");
+        const completionMessageEl = document.getElementById("completionMessage");
+        const filesSectionEl = document.getElementById("filesSection");
+        const ratingContentEl = document.getElementById("ratingContent");
+        const inquisitionContentEl = document.getElementById("inquisitionContent");
+        const battleBrotherContentEl = document.getElementById("battleBrotherContent");
+        const highLordContentEl = document.getElementById("highLordContent");
+
+        // 转盘设置
+        let currentStep = 0;
+        let lifeAspects = [];  // 将动态生成，包含基础方面
+        let anglePerSegment = 0;
+        let currentAngle = 0;
+        let spinning = false;
+        let animationFrame;
+        let currentSpeed = 0;
+        let deceleration = 0.0002;
+        let maxRotationTime = 6000;
+        let stopSpinningTimeout;
+        
+        // 跟踪特殊能力和大敌的数量
+        let abilityCount = 0;
+        let enemyCount = 0;
+        
+        // 跟踪角色对齐和评分
+        let characterAlignment = null; // 'loyalist', 'renegade', 'chaos'
+        let characterRating = 50; // 基础评分，范围0-100
+        
+        // 跟踪干扰效果
+        let impactEffects = {
+            forcedEnemyTypes: [],  // 强制出现的敌人类型
+            extraAbilities: [],    // 额外获得的能力
+            abilityBoost: 0,       // 能力数量加成
+            enemyBoost: 0          // 敌人数量加成
+        };
+        
+        // 生成扇形颜色
+        const segmentColors = [
+            "#C41E3A", "#D4AF37", "#4D96FF", "#6BCB77", "#FF6B6B", "#FFD93D",
+            "#C34A36", "#800080", "#CD7F32", "#32CD32"
+        ];
+        
+        // 已生成的人生故事
+        let marineStory = [];
+        let usedAbilityIndices = [];  // 已选择的能力索引，避免重复
+
+        // 初始化进度跟踪器
+        function initProgressTracker() {
+            progressTrackerEl.innerHTML = '';
+            lifeAspects.forEach((aspect, index) => {
+                // 创建所有步骤，无论对齐如何（但根据对齐显示/隐藏）
+                const stepEl = document.createElement('div');
+                let stepClass = "progress-step";
+                if (index === currentStep) {
+                    stepClass += " active";
+                } else if (index < currentStep) {
+                    stepClass += " completed";
+                } else {
+                    stepClass += " future";
+                }
+                
+                // 根据对齐设置显示/隐藏
+                if (aspect.alignment && aspect.alignment !== characterAlignment) {
+                    stepEl.style.display = "none";
+                }
+                
+                stepEl.className = stepClass;
+                stepEl.textContent = aspect.aspect;
+                stepEl.id = `progress-step-${index}`;
+                progressTrackerEl.appendChild(stepEl);
+            });
+        }
+
+        // 初始化人生阶段
+        function initLifeAspects() {
+            // 重置所有状态
+            lifeAspects = [...baseLifeAspects];
+            abilityCount = 0;
+            enemyCount = 0;
+            characterAlignment = null;
+            characterRating = 50;
+            impactEffects = {
+                forcedEnemyTypes: [],
+                extraAbilities: [],
+                abilityBoost: 0,
+                enemyBoost: 0
+            };
+            usedAbilityIndices = [];
+            filesSectionEl.style.display = "none";
+        }
+
+        // 绘制转盘 - 根据当前步骤显示不同内容
+        function drawWheel() {
+            if (currentStep >= lifeAspects.length) return;
+            
+            // 检查当前步骤是否需要跳过（对齐不匹配）
+            while (currentStep < lifeAspects.length && 
+                   lifeAspects[currentStep].alignment && 
+                   lifeAspects[currentStep].alignment !== characterAlignment) {
+                currentStep++;
+            }
+            
+            if (currentStep >= lifeAspects.length) return;
+            
+            ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+            const centerX = wheelCanvas.width / 2;
+            const centerY = wheelCanvas.height / 2;
+            const radius = wheelCanvas.width / 2;
+            const currentOptions = lifeAspects[currentStep].options;
+            const numOptions = currentOptions.length;
+            anglePerSegment = (2 * Math.PI) / numOptions;
+
+            // 根据对齐方式调整颜色
+            let colorSet = segmentColors;
+            if (characterAlignment === "chaos") {
+                colorSet = ["#800080", "#4B0082", "#8B0000", "#800080", "#4B0082", "#8B0000", "#800080", "#4B0082", "#8B0000", "#800080"];
+            } else if (characterAlignment === "renegade") {
+                colorSet = ["#FFA500", "#FF8C00", "#CD853F", "#FFA500", "#FF8C00", "#CD853F", "#FFA500", "#FF8C00", "#CD853F", "#FFA500"];
+            } else if (characterAlignment === "loyalist") {
+                colorSet = ["#006400", "#228B22", "#2E8B57", "#006400", "#228B22", "#2E8B57", "#006400", "#228B22", "#2E8B57", "#006400"];
+            }
+
+            // 绘制每个扇区
+            for (let i = 0; i < numOptions; i++) {
+                const angle = currentAngle + i * anglePerSegment;
+                
+                // 绘制扇形
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + anglePerSegment);
+                ctx.closePath();
+                ctx.fillStyle = colorSet[i % colorSet.length];
+                ctx.fill();
+                
+                // 绘制分隔线
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle);
+                ctx.strokeStyle = "#000";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // 绘制文字
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + anglePerSegment / 2);
+                
+                // 文字样式
+                ctx.fillStyle = "#FFF";
+                ctx.font = "bold 12px 'Times New Roman', serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                
+                // 处理长文本，截断显示
+                let displayText = currentOptions[i].text || currentOptions[i];
+                displayText = displayText.split('，')[0];
+                if (displayText.length > 10) {
+                    displayText = displayText.substring(0, 10) + "...";
+                }
+                
+                // 绘制文字（垂直于圆边）
+                ctx.fillText(displayText, radius * 0.7, 0);
+                ctx.restore();
+            }
+            
+            // 绘制中心圆和当前方面
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 40, 0, 2 * Math.PI);
+            ctx.fillStyle = "#D4AF37";
+            ctx.fill();
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // 中心显示当前方面
+            ctx.fillStyle = "#000";
+            ctx.font = "bold 14px 'Times New Roman', serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            // 处理长标题
+            let aspectText = lifeAspects[currentStep].aspect;
+            if (aspectText.length > 6) {
+                const words = aspectText.split('、');
+                if (words.length > 1) {
+                    ctx.fillText(words[0], centerX, centerY - 10);
+                    ctx.fillText(words[1], centerX, centerY + 10);
+                } else {
+                    ctx.fillText(aspectText.substring(0, 6) + "...", centerX, centerY);
+                }
+            } else {
+                ctx.fillText(aspectText, centerX, centerY);
+            }
+        }
+
+        // 开始旋转
+        function spinWheel() {
+            // 确保按钮状态正确
+            if (spinning) return;
+            
+            // 检查当前步骤是否需要跳过（对齐不匹配）
+            while (currentStep < lifeAspects.length && 
+                   lifeAspects[currentStep].alignment && 
+                   lifeAspects[currentStep].alignment !== characterAlignment) {
+                currentStep++;
+            }
+            
+            if (currentStep < lifeAspects.length) {
+                spinning = true;
+                spinBtn.disabled = true;
+                spinBtn.textContent = "命运转动中...";
+                currentAspectEl.innerHTML = `
+                    <h3>${lifeAspects[currentStep].aspect}</h3>
+                    <p>命运的齿轮正在转动，揭示真相...</p>
+                    <p style="margin-top: 20px;"><i class="fa fa-spinner fa-spin"></i></p>
+                `;
+                
+                // 设置随机初始速度
+                currentSpeed = Math.random() * 0.3 + 0.25;
+                requestAnimationFrame(rotateWheel);
+                
+                // 设置减速时间
+                stopSpinningTimeout = setTimeout(() => {
+                    deceleration = 0.002;
+                }, maxRotationTime);
+            } else {
+                // 重置故事
+                resetStory();
+            }
+        }
+
+        // 旋转动画
+        function rotateWheel() {
+            if (!spinning) return;
+
+            if (currentSpeed > 0) {
+                currentAngle += currentSpeed;
+                currentSpeed -= deceleration;
+                if (currentSpeed < 0) currentSpeed = 0;
+            }
+
+            drawWheel();
+            currentAngle = currentAngle % (2 * Math.PI);
+
+            if (currentSpeed > 0) {
+                animationFrame = requestAnimationFrame(rotateWheel);
+            } else {
+                spinning = false;
+                cancelAnimationFrame(animationFrame);
+                clearTimeout(stopSpinningTimeout);
+                calculateResult();
+            }
+        }
+
+        // 计算结果并更新故事
+        function calculateResult() {
+            // 检查当前步骤是否需要跳过（对齐不匹配）
+            while (currentStep < lifeAspects.length && 
+                   lifeAspects[currentStep].alignment && 
+                   lifeAspects[currentStep].alignment !== characterAlignment) {
+                currentStep++;
+            }
+            
+            if (currentStep >= lifeAspects.length) return;
+            
+            const currentOptions = lifeAspects[currentStep].options;
+            const numOptions = currentOptions.length;
+            const finalAngle = (2 * Math.PI - currentAngle) % (2 * Math.PI);
+            const optionIndex = Math.floor(finalAngle / (2 * Math.PI / numOptions));
+            
+            // 获取选中的选项
+            const selectedOption = currentOptions[optionIndex];
+            let selectedText = selectedOption.text || selectedOption;
+            
+            // 保存到故事中
+            marineStory.push({
+                aspect: lifeAspects[currentStep].aspect,
+                detail: selectedText,
+                alignment: lifeAspects[currentStep].alignment
+            });
+            
+            // 处理干扰效果
+            handleImpactEffects(selectedOption);
+            
+            // 更新显示
+            updateDisplay(selectedText);
+            
+            // 标记当前步骤为完成（添加防错处理）
+            const stepEl = document.getElementById(`progress-step-${currentStep}`);
+            if (stepEl) {
+                stepEl.className = "progress-step completed";
+            }
+            
+            // 处理特殊情况：特殊能力数量和大敌数量
+            let nextStep = currentStep + 1;
+            
+            // 特殊能力数量转盘之后，更新特殊能力转盘的选项
+            if (lifeAspects[currentStep].aspect === "特殊能力数量") {
+                // 计算实际能力数量（基础数量 + 加成）
+                abilityCount = selectedOption.value + impactEffects.abilityBoost;
+                // 加上之前可能获得的额外能力
+                abilityCount = Math.max(1, abilityCount);
+                
+                // 更新特殊能力转盘的选项
+                const abilityAspect = lifeAspects.find(a => a.aspect === "特殊能力");
+                if (abilityAspect) {
+                    abilityAspect.options = getSpecialAbilityOptions(abilityCount);
+                }
+            }
+            // 大敌数量转盘之后，更新大敌转盘的选项
+            else if (lifeAspects[currentStep].aspect === "遇到的大敌数量") {
+                // 计算实际敌人数量（基础数量 + 加成）
+                enemyCount = selectedOption.value + impactEffects.enemyBoost;
+                enemyCount = Math.max(1, enemyCount);
+                
+                // 更新大敌转盘的选项
+                const enemyAspect = lifeAspects.find(a => a.aspect === "大敌");
+                if (enemyAspect) {
+                    enemyAspect.options = getArchenemyOptions(enemyCount);
+                }
+            }
+            // 忠诚度转盘之后，设置角色对齐并可能跳转到对应故事线
+            else if (lifeAspects[currentStep].aspect === "忠诚度核心") {
+                characterAlignment = selectedOption.impact.value;
+                
+                // 根据对齐方式设置初始评分偏移
+                if (characterAlignment === "loyalist") {
+                    characterRating += 10;
+                } else if (characterAlignment === "chaos") {
+                    characterRating -= 20;
+                } else if (characterAlignment === "renegade") {
+                    characterRating -= 5;
+                }
+                // 重新初始化进度跟踪器以反映对齐变化
+                initProgressTracker();
+            }
+            
+            // 移动到下一步，跳过对齐不匹配的步骤
+            currentStep = nextStep;
+            while (currentStep < lifeAspects.length && 
+                   lifeAspects[currentStep].alignment && 
+                   lifeAspects[currentStep].alignment !== characterAlignment) {
+                currentStep++;
+            }
+            
+            // 重新初始化进度跟踪器以反映可能的新步骤
+            initProgressTracker();
+            
+            // 检查是否完成所有步骤
+            if (currentStep < lifeAspects.length) {
+                // 更新为下一步（添加防错处理）
+                const nextStepEl = document.getElementById(`progress-step-${currentStep}`);
+                if (nextStepEl) {
+                    nextStepEl.className = "progress-step active";
+                }
+                spinBtn.textContent = `揭示${lifeAspects[currentStep].aspect}`;
+                spinBtn.disabled = false;
+                // 重新绘制转盘以显示新的选项
+                drawWheel();
+            } else {
+                // 所有步骤完成，生成评分和档案
+                spinBtn.textContent = "开始新的星际战士人生";
+                spinBtn.disabled = false;
+                completionMessageEl.style.display = "block";
+                generateRating();
+                generateFiles();
+            }
+        }
+
+        // 生成特殊能力选项（根据数量生成不同选项）
+        function getSpecialAbilityOptions(count) {
+            const options = [];
+            const availableAbilities = [...specialAbilityPool];
+            
+            // 打乱能力池顺序
+            for (let i = availableAbilities.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableAbilities[i], availableAbilities[j]] = [availableAbilities[j], availableAbilities[i]];
+            }
+            
+            // 生成选项：每个选项是一组特殊能力
+            for (let i = 0; i < 10; i++) {
+                let abilities = [];
+                // 从可用能力中选择指定数量的能力
+                for (let j = 0; j < count; j++) {
+                    const index = (i + j) % availableAbilities.length;
+                    abilities.push(availableAbilities[index]);
+                }
+                // 组合成一个选项
+                options.push({
+                    text: abilities.join("；"),
+                    impact: null
+                });
+            }
+            
+            return options;
+        }
+
+        // 生成大敌选项（根据数量生成不同选项）
+        function getArchenemyOptions(count) {
+            const options = [];
+            const availableEnemies = [...archenemyTypePool];
+            
+            // 打乱敌人池顺序
+            for (let i = availableEnemies.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableEnemies[i], availableEnemies[j]] = [availableEnemies[j], availableEnemies[i]];
+            }
+            
+            // 生成选项：每个选项是一组敌人
+            for (let i = 0; i < 10; i++) {
+                let enemies = [];
+                // 从可用敌人中选择指定数量的敌人
+                for (let j = 0; j < count; j++) {
+                    const index = (i + j) % availableEnemies.length;
+                    enemies.push(availableEnemies[index]);
+                }
+                // 组合成一个选项
+                options.push({
+                    text: enemies.join("；"),
+                    impact: null
+                });
+            }
+            
+            return options;
+        }
+
+        // 处理选项带来的干扰效果
+        function handleImpactEffects(option) {
+            if (!option.impact) return;
+            
+            const impact = option.impact;
+            let impactText = "";
+            
+            switch (impact.type) {
+                case "abilityBoost":
+                    impactEffects.abilityBoost += impact.value;
+                    impactText = `这影响了他的能力发展，额外获得了${impact.value}项特殊能力！`;
+                    break;
+                case "addAbility":
+                    impactEffects.extraAbilities.push(impact.value);
+                    impactText = `这使他掌握了一项特殊技能：${impact.value.substring(0, 20)}...`;
+                    break;
+                case "addEnemy":
+                    impactEffects.enemyBoost += impact.value;
+                    impactText = `这使他多面对${impact.value}个强大的敌人！`;
+                    break;
+                case "reduceEnemy":
+                    impactEffects.enemyBoost = Math.max(0, impactEffects.enemyBoost - impact.value);
+                    impactText = `这使他少面对${impact.value}个敌人！`;
+                    break;
+                case "addEnemyType":
+                    impactEffects.forcedEnemyTypes.push(impact.value);
+                    impactText = `这使他必将面对${impact.value}的威胁！`;
+                    break;
+                case "strongAbility":
+                    impactText = "这项能力异常强大，足以改变战局！";
+                    characterRating += 5;
+                    break;
+                case "synergyAbility":
+                    impactText = "这些能力相辅相成，发挥出1+1>2的效果！";
+                    characterRating += 3;
+                    break;
+                case "balancedAbility":
+                    impactText = "均衡的能力使他能适应各种战场环境！";
+                    characterRating += 2;
+                    break;
+                case "archEnemy":
+                    impactText = "这位宿敌将贯穿他的整个职业生涯！";
+                    characterRating += 3;
+                    break;
+                case "alliedEnemies":
+                    impactText = "这些敌人相互勾结，使战斗更加艰难！";
+                    characterRating -= 2;
+                    break;
+                case "abilityLoss":
+                    impactEffects.abilityBoost = Math.max(0, impactEffects.abilityBoost - impact.value);
+                    impactText = `这使他失去了${impact.value}项潜在的特殊能力！`;
+                    characterRating -= 3;
+                    break;
+                case "alignment":
+                    // 已经在calculateResult中处理
+                    break;
+                case "ratingBoost":
+                    characterRating += impact.value * 5;
+                    impactText = `这显著提升了他的声誉和能力评估！`;
+                    break;
+                case "ratingPenalty":
+                    characterRating -= impact.value * 5;
+                    impactText = `这对他的评价造成了负面影响！`;
+                    break;
+            }
+            
+            // 确保评分在0-100范围内
+            characterRating = Math.max(0, Math.min(100, characterRating));
+            
+            // 如果有影响效果，添加到故事中
+            if (impactText) {
+                const impactItem = document.createElement('div');
+                let impactClass = "story-item impact";
+                if (characterAlignment === "chaos") {
+                    impactClass += " chaos";
+                } else if (characterAlignment === "renegade") {
+                    impactClass += " renegade";
+                } else if (characterAlignment === "loyalist") {
+                    impactClass += " loyalist";
+                }
+                
+                impactItem.className = impactClass;
+                impactItem.innerHTML = `
+                    <h3><i class="fa fa-warning"></i> 命运转折</h3>
+                    <p>${impactText}</p>
+                `;
+                lifeStoryEl.appendChild(impactItem);
+            }
+        }
+
+        // 更新显示
+        function updateDisplay(currentDetail) {
+            // 更新当前方面显示
+            currentAspectEl.innerHTML = `
+                <h3>${lifeAspects[currentStep].aspect}</h3>
+                <p>${currentDetail}</p>
+            `;
+            
+            // 添加到人生故事列表
+            const storyItem = document.createElement('div');
+            let itemClass = "story-item";
+            if (lifeAspects[currentStep].alignment === "chaos") {
+                itemClass += " chaos";
+            } else if (lifeAspects[currentStep].alignment === "renegade") {
+                itemClass += " renegade";
+            } else if (lifeAspects[currentStep].alignment === "loyalist") {
+                itemClass += " loyalist";
+            }
+            storyItem.className = itemClass;
+            storyItem.innerHTML = `
+                <h3>${lifeAspects[currentStep].aspect}</h3>
+                <p>${currentDetail}</p>
+            `;
+            lifeStoryEl.appendChild(storyItem);
+            
+            // 滚动到最新内容
+            lifeStoryEl.scrollTop = lifeStoryEl.scrollHeight;
+        }
+
+        // 生成评分
+        function generateRating() {
+            // 确保评分在0-100范围内
+            characterRating = Math.max(0, Math.min(100, characterRating));
+            
+            let ratingLetter, ratingClass;
+            
+            if (characterRating >= 90) {
+                ratingLetter = "S+";
+                ratingClass = "rating-Splus";
+            } else if (characterRating >= 80) {
+                ratingLetter = "S";
+                ratingClass = "rating-S";
+            } else if (characterRating >= 70) {
+                ratingLetter = "A";
+                ratingClass = "rating-A";
+            } else if (characterRating >= 60) {
+                ratingLetter = "B";
+                ratingClass = "rating-B";
+            } else if (characterRating >= 50) {
+                ratingLetter = "C";
+                ratingClass = "rating-C";
+            } else if (characterRating >= 30) {
+                ratingLetter = "D";
+                ratingClass = "rating-D";
+            } else {
+                ratingLetter = "E";
+                ratingClass = "rating-E";
+            }
+            
+            let ratingDescription;
+            if (characterAlignment === "loyalist") {
+                switch(ratingLetter) {
+                    case "S+": ratingDescription = "一位近乎完美的帝国战士，其忠诚和英勇将被永远铭记。"; break;
+                    case "S": ratingDescription = "一位杰出的星际战士，多次为帝国立下汗马功劳。"; break;
+                    case "A": ratingDescription = "一位优秀的战士，在多次战役中表现出色。"; break;
+                    case "B": ratingDescription = "一位可靠的战士，能够完成分配的任务。"; break;
+                    case "C": ratingDescription = "一位合格的星际战士，履行了自己的职责。"; break;
+                    case "D": ratingDescription = "一位表现平平的战士，偶尔会出现判断失误。"; break;
+                    case "E": ratingDescription = "一位有污点的战士，其忠诚和能力都受到质疑。"; break;
+                }
+            } else if (characterAlignment === "renegade") {
+                switch(ratingLetter) {
+                    case "S+": ratingDescription = "一位极具能力的变节者，尽管背离帝国但仍保持某种荣誉准则。"; break;
+                    case "S": ratingDescription = "一位强大的变节战士，拥有自己的正义观和战斗技巧。"; break;
+                    case "A": ratingDescription = "一位有能力的变节者，能够在逆境中生存并达成目标。"; break;
+                    case "B": ratingDescription = "一位普通的变节战士，为了生存而战。"; break;
+                    case "C": ratingDescription = "一位平庸的变节者，缺乏明确的目标和方向。"; break;
+                    case "D": ratingDescription = "一位能力有限的变节者，挣扎求生。"; break;
+                    case "E": ratingDescription = "一位无能的变节者，既不被帝国接受也不被同类信任。"; break;
+                }
+            } else { // chaos
+                switch(ratingLetter) {
+                    case "S+": ratingDescription = "一位极其危险的混沌冠军，拥有强大的黑暗力量和影响力。"; break;
+                    case "S": ratingDescription = "一位强大的混沌追随者，对帝国造成了巨大威胁。"; break;
+                    case "A": ratingDescription = "一位有能力的混沌战士，在黑暗力量中获得了显著力量。"; break;
+                    case "B": ratingDescription = "一位普通的混沌追随者，已完全被黑暗力量腐蚀。"; break;
+                    case "C": ratingDescription = "一位平庸的混沌信徒，能力有限但同样危险。"; break;
+                    case "D": ratingDescription = "一位弱小的混沌追随者，容易被更强大的黑暗存在操控。"; break;
+                    case "E": ratingDescription = "一位微不足道的混沌奴才，很快就会被黑暗力量吞噬。"; break;
+                }
+            }
+            
+            ratingContentEl.innerHTML = `
+                <p>综合评分: <span class="rating ${ratingClass}">${ratingLetter}</span> (${characterRating}/100)</p>
+                <p>${ratingDescription}</p>
+            `;
+        }
+
+        // 生成档案内容
+        function generateFiles() {
+            filesSectionEl.style.display = "block";
+            
+            // 提取关键人生事件
+            const origin = marineStory.find(item => item.aspect === "起源身份")?.detail || "未知";
+            const geneSeed = marineStory.find(item => item.aspect === "基因种子")?.detail || "未知";
+            const keyBattle = marineStory.find(item => item.aspect === "重要战场")?.detail || "未知";
+            const legendaryAct = marineStory.find(item => item.aspect === "传奇事迹")?.detail || "未知";
+            const finalFate = marineStory.find(item => item.aspect === "最终结局")?.detail || "未知";
+            
+            // 审判庭档案 - 模拟AI生成
+            setTimeout(() => {
+                let inquisitionText = "";
+                if (characterAlignment === "loyalist") {
+                    inquisitionText = `审判庭档案记录编号: INQ-${Math.floor(Math.random() * 10000)}-${Math.floor(Math.random() * 1000)}\n`;
+                    inquisitionText += `对象状态: 忠诚确认\n`;
+                    inquisitionText += `起源: ${origin}\n`;
+                    inquisitionText += `基因种子: ${geneSeed.split(' - ')[0]}\n`;
+                    inquisitionText += `威胁评估: 对帝国无威胁，是对抗混沌和异形的有效力量\n`;
+                    inquisitionText += `值得注意的行动: ${legendaryAct.substring(0, 100)}...\n`;
+                    inquisitionText += `监控建议: 无需特别监控，定期报告即可\n`;
+                    inquisitionText += `审判官签名: _______________`;
+                } else if (characterAlignment === "renegade") {
+                    inquisitionText = `审判庭档案记录编号: INQ-${Math.floor(Math.random() * 10000)}-${Math.floor(Math.random() * 1000)}\n`;
+                    inquisitionText += `对象状态: 变节者 - 需警惕\n`;
+                    inquisitionText += `起源: ${origin}\n`;
+                    inquisitionText += `变节原因: ${marineStory.find(item => item.aspect === "变节原因")?.detail || "未知"}\n`;
+                    inquisitionText += `威胁评估: 中高 - 虽未投入混沌但已背离帝国，可能与异端有接触\n`;
+                    inquisitionText += `最后已知位置: ${keyBattle.split(' - ')[0]}\n`;
+                    inquisitionText += `监控建议: 持续追踪，评估是否需要净化行动\n`;
+                    inquisitionText += `审判官签名: _______________`;
+                } else { // chaos
+                    inquisitionText = `审判庭档案记录编号: INQ-${Math.floor(Math.random() * 10000)}-${Math.floor(Math.random() * 1000)}\n`;
+                    inquisitionText += `对象状态: 混沌污染 - 最高优先级清除目标\n`;
+                    inquisitionText += `起源: ${origin}\n`;
+                    inquisitionText += `混沌印记: ${marineStory.find(item => item.aspect === "混沌印记")?.detail || "未知"}\n`;
+                    inquisitionText += `威胁评估: 极高 - 已完全投入黑暗力量，对帝国造成重大威胁\n`;
+                    inquisitionText += `罪行记录: ${legendaryAct.substring(0, 100)}...\n`;
+                    inquisitionText += `清除建议: 动员尽可能多的力量进行净化，允许使用灭绝令\n`;
+                    inquisitionText += `审判官签名: _______________`;
+                }
+                
+                inquisitionContentEl.innerHTML = inquisitionText.replace(/\n/g, '<br>');
+            }, 1000);
+            
+            // 战斗兄弟档案 - 模拟AI生成
+            setTimeout(() => {
+                let battleBrotherText = "";
+                if (characterAlignment === "loyalist") {
+                    battleBrotherText = `战团记录: ${geneSeed.split(' - ')[0]}战团\n`;
+                    battleBrotherText += `服役年限: ${Math.floor(Math.random() * 200) + 50}标准年\n`;
+                    battleBrotherText += `战斗兄弟评价: "他是我们中的佼佼者，在${keyBattle.split(' - ')[0]}的战斗中，\n`;
+                    battleBrotherText += `他独自一人守住了防线，为我们争取了宝贵的反击时间。他的勇气\n`;
+                    battleBrotherText += `激励着每一个人，即使在最黑暗的时刻也不例外。"\n`;
+                    battleBrotherText += `战团长评语: "一位真正的帝国英雄，他的名字将永远铭刻在我们的荣誉墙上。"\n`;
+                    battleBrotherText += `最后已知状态: ${finalFate}`;
+                } else if (characterAlignment === "renegade") {
+                    battleBrotherText = `原属战团: ${geneSeed.split(' - ')[0]}战团\n`;
+                    battleBrotherText += `变节时间: ${Math.floor(Math.random() * 100) + 30}标准年前\n`;
+                    battleBrotherText += `前战斗兄弟评价: "我们曾并肩作战，他的战术眼光无人能及。\n`;
+                    battleBrotherText += `我不知道是什么让他走上了这条路，但我仍然记得我们一起在\n`;
+                    battleBrotherText += `${keyBattle.split(' - ')[0]}战斗的日子。他从未是个坏人，只是...不同。"\n`;
+                    battleBrotherText += `战团公告: 已从战团名册中除名，视为叛徒处理\n`;
+                    battleBrotherText += `最后已知状态: ${finalFate}`;
+                } else { // chaos
+                    battleBrotherText = `原属战团: ${geneSeed.split(' - ')[0]}战团\n`;
+                    battleBrotherText += `堕入混沌时间: ${Math.floor(Math.random() * 100) + 20}标准年前\n`;
+                    battleBrotherText += `幸存战斗兄弟评价: "他曾是我们的骄傲，却被黑暗力量诱惑。\n`;
+                    battleBrotherText += `在${keyBattle.split(' - ')[0]}的战斗中，他背叛了我们，导致整个连队几乎覆灭。\n`;
+                    battleBrotherText += `他的力量如今被用于邪恶，必须被净化。"\n`;
+                    battleBrotherText += `战团公告: 被视为最危险的敌人，任何遇到他的战士都有义务将其消灭\n`;
+                    battleBrotherText += `最后已知状态: ${finalFate}`;
+                }
+                
+                battleBrotherContentEl.innerHTML = battleBrotherText.replace(/\n/g, '<br>');
+            }, 2000);
+            
+            // 高领主档案 - 模拟AI生成
+            setTimeout(() => {
+                let highLordText = "";
+                if (characterAlignment === "loyalist") {
+                    highLordText = `泰拉高领主会议记录: 编号 HL-${Math.floor(Math.random() * 1000)}-${Math.floor(Math.random() * 100)}\n`;
+                    highLordText += `安全等级: 机密\n`;
+                    highLordText += `对象评估: 该星际战士在多次关键战役中表现卓越，特别是在${keyBattle.split(' - ')[0]}\n`;
+                    highLordText += `的防御战中，他的行动直接挽救了超过十亿帝国公民的生命，并保护了\n`;
+                    highLordText += `三个重要的 Forge World 免受混沌入侵。\n`;
+                    highLordText += `战略价值: 极高 - 建议在关键战役中优先部署\n`;
+                    highLordText += `授予荣誉: 建议授予"帝皇之刃"勋章，以表彰其杰出贡献\n`;
+                    highLordText += `高领主签名: _______________`;
+                } else if (characterAlignment === "renegade") {
+                    highLordText = `泰拉高领主会议记录: 编号 HL-${Math.floor(Math.random() * 1000)}-${Math.floor(Math.random() * 100)}\n`;
+                    highLordText += `安全等级: 机密\n`;
+                    highLordText += `对象评估: 该变节者虽已背离帝国，但根据情报显示，他仍在对抗混沌势力，\n`;
+                    highLordText += `在某些情况下甚至与帝国部队间接合作。他在${keyBattle.split(' - ')[0]}\n`;
+                    highLordText += `的行动阻止了一场可能蔓延至整个星域的瘟疫。\n`;
+                    highLordText += `战略价值: 复杂 - 虽为变节者，但在对抗共同敌人时可能具有利用价值\n`;
+                    highLordText += `处理建议: 避免主动接触，如遇共同敌人可考虑有限度合作\n`;
+                    highLordText += `高领主签名: _______________`;
+                } else { // chaos
+                    highLordText = `泰拉高领主会议记录: 编号 HL-${Math.floor(Math.random() * 1000)}-${Math.floor(Math.random() * 100)}\n`;
+                    highLordText += `安全等级: 最高机密\n`;
+                    highLordText += `对象评估: 该混沌追随者已成为帝国在 Segmentum ${['Obscurus', 'Solar', 'Tempestus', 'Pacificus'][Math.floor(Math.random() * 4)]}\n`;
+                    highLordText += `地区的重大威胁。他的行动导致至少七个星球沦陷，数十亿帝国公民死亡\n`;
+                    highLordText += `或被混沌腐蚀。其在${keyBattle.split(' - ')[0]}的胜利使混沌势力获得了战略立足点。\n`;
+                    highLordText += `威胁等级: 灭绝优先级 - 必须不惜一切代价将其消灭\n`;
+                    highLordText += `处理建议: 授权所有可用力量进行清除，包括动用星际战士战团和泰坦军团\n`;
+                    highLordText += `高领主签名: _______________`;
+                }
+                
+                highLordContentEl.innerHTML = highLordText.replace(/\n/g, '<br>');
+            }, 3000);
+        }
+
+        // 重置故事
+        function resetStory() {
+            currentStep = 0;
+            marineStory = [];
+            lifeStoryEl.innerHTML = '';
+            completionMessageEl.style.display = "none";
+            initLifeAspects();
+            initProgressTracker();
+            drawWheel();
+            
+            currentAspectEl.innerHTML = `
+                <h3>准备开始</h3>
+                <p>点击转盘，开始探索这位星际战士的传奇一生。我们将按顺序揭示他生命中的关键历程。</p>
+            `;
+            
+            spinBtn.textContent = "开始人生旅程";
+        }
+
+        // 事件监听
+        spinBtn.addEventListener("click", spinWheel);
+
+        // 初始化
+        function init() {
+            initLifeAspects();
+            initProgressTracker();
+            drawWheel();
+        }
+
+        // 确保DOM加载完成后初始化
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
